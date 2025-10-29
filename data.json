@@ -1,0 +1,27 @@
+{
+  "teachers": {
+    "7840356999": {
+      "name": ".",
+      "username": "Bogdacha20121305",
+      "registered_date": "2025-10-29T18:54:27.655242"
+    }
+  },
+  "groups": {
+    "Pilot": {
+      "teacher_id": "7840356999",
+      "students": {
+        "Mamcev Bogdan": 0
+      },
+      "created_date": "2025-10-29T18:55:24.376493"
+    }
+  },
+  "students": {
+    "7871186767": {
+      "name": "Mamcev Bogdan",
+      "username": "Koderqwerty",
+      "registered_date": "2025-10-29T18:55:59.293843",
+      "telegram_id": "7871186767"
+    }
+  },
+  "admin_password": "school123"
+}
