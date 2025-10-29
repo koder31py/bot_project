@@ -720,7 +720,7 @@ if __name__ == "__main__":
     while True:
         try:
             logger.info("🔄 Запуск бота...")
-            bot.polling(none_stop=True, interval=0, timeout=60)
+            bot.polling(none_stop=True, interval=1, timeout=60)
         except Exception as e:
             logger.error(f"❌ Ошибка бота: {e}")
             logger.info("🔄 Перезапуск через 10 секунд...")
