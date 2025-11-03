@@ -1,4 +1,5 @@
 import os
+import sys
 import telebot
 from telebot import types
 import json
@@ -8,18 +9,114 @@ import threading
 import time
 
 
-# ===== НАСТРОЙКИ =====
+# ===== АВТОМАТИЧЕСКОЕ СОЗДАНИЕ ФАЙЛОВ =====
+def setup_project():
+    """Создает необходимые файлы при первом запуске"""
+
+    # Создаем .gitignore если не существует
+    if not os.path.exists('.gitignore'):
+        gitignore_content = """# Environment variables
+.env
+*.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+pip-log.txt
+
+# Data files
+data.json
+backups/
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+"""
+        with open('.gitignore', 'w', encoding='utf-8') as f:
+            f.write(gitignore_content)
+        print("✅ Создан .gitignore")
+
+    # Создаем .env если не существует
+    if not os.path.exists('.env'):
+        env_content = """# Токен бота от @BotFather
+BOT_TOKEN=your_bot_token_here
+
+# Пароль для регистрации учителей
+ADMIN_PASSWORD=school123
+
+# Настройки
+MAX_POINTS_PER_ACTION=100
+"""
+        with open('.env', 'w', encoding='utf-8') as f:
+            f.write(env_content)
+        print("✅ Создан .env файл")
+        print("⚠️  ЗАМЕНИ 'your_bot_token_here' на настоящий токен бота!")
+
+    # Создаем requirements.txt если не существует
+    if not os.path.exists('requirements.txt'):
+        requirements_content = """pyTelegramBotAPI==4.29.1
+requests==2.32.5
+"""
+        with open('requirements.txt', 'w', encoding='utf-8') as f:
+            f.write(requirements_content)
+        print("✅ Создан requirements.txt")
+
+    # Создаем папку для бэкапов
+    if not os.path.exists('backups'):
+        os.makedirs('backups')
+        print("✅ Создана папка backups")
+
+
+# Запускаем настройку проекта
+setup_project()
+
+
+# ===== ПРОСТАЯ ЗАГРУЗКА .env БЕЗ DOTENV =====
+def load_env():
+    """Простая загрузка переменных из .env"""
+    env_vars = {}
+    if os.path.exists('.env'):
+        with open('.env', 'r', encoding='utf-8') as f:
+            for line in f:
+                line = line.strip()
+                if line and not line.startswith('#') and '=' in line:
+                    key, value = line.split('=', 1)
+                    env_vars[key.strip()] = value.strip()
+    return env_vars
+
+
+env_vars = load_env()
+
+
 class Config:
-    # Токен бота - теперь через переменные окружения
-    BOT_TOKEN = os.environ.get('BOT_TOKEN', '8483445188:AAE9AGoUVpDFSxsEskRPASmN514F0aISbuc')
-
-    # Пароль учителя
-    ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', 'school123')
-
-    # Настройки файлов
+    BOT_TOKEN = env_vars.get('BOT_TOKEN', 'your_bot_token_here')
+    ADMIN_PASSWORD = env_vars.get('ADMIN_PASSWORD', 'school123')
     DATA_FILE = 'data.json'
     BACKUP_DIR = 'backups'
 
+    @classmethod
+    def validate_config(cls):
+        if not cls.BOT_TOKEN or cls.BOT_TOKEN == 'your_bot_token_here':
+            print("\n❌ ОШИБКА: Токен бота не установлен!")
+            print("1. Открой файл .env")
+            print("2. Замени 'your_bot_token_here' на настоящий токен")
+            print("3. Перезапусти бота")
+            print("\nКак получить токен:")
+            print("1. Напиши @BotFather в Telegram")
+            print("2. Команда /newbot")
+            print("3. Выбери имя для бота")
+            print("4. Скопируй полученный токен")
+            sys.exit(1)
+
+
+# Проверяем конфигурацию
+Config.validate_config()
 
 # Создаем бота
 bot = telebot.TeleBot(Config.BOT_TOKEN)
@@ -1093,12 +1190,17 @@ def delete_student_from_group(call):
 
 # ===== ЗАПУСК БОТА =====
 if __name__ == "__main__":
+    print("=" * 50)
+    print("🤖 POINTSMASTER BOT - АВТОМАТИЧЕСКАЯ НАСТРОЙКА")
+    print("=" * 50)
+
+    # Проверяем установлен ли токен
+    if not Config.BOT_TOKEN or Config.BOT_TOKEN == 'your_bot_token_here':
+        print("❌ Токен бота не установлен!")
+        print("📝 Открой файл .env и замени 'your_bot_token_here'")
+        sys.exit(1)
+
     logger.info("🚀 Бот PointsMaster запускается...")
-    print("=" * 50)
-    print("🤖 POINTSMASTER BOT")
-    print("📊 Система учета баллов для школ")
-    print(f"🔑 Пароль учителя: {settings.get('admin_password', Config.ADMIN_PASSWORD)}")
-    print("=" * 50)
 
     # Запускаем автосохранение
     auto_saver.start()
@@ -1110,6 +1212,5 @@ if __name__ == "__main__":
     except Exception as e:
         logger.error(f"❌ Критическая ошибка: {e}")
     finally:
-        # Останавливаем автосохранение при завершении
         auto_saver.stop()
         logger.info("🛑 Бот завершил работу")

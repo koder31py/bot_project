@@ -1,9 +1,0 @@
-{
-  "teachers": {},
-  "groups": {},
-  "students": {},
-  "settings": {
-    "admin_password": "school123",
-    "max_points_per_action": 100
-  }
-}
